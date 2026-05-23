@@ -1,0 +1,329 @@
+import React, { useState } from 'react';
+
+export default function App() {
+  // Giriş durumları, seçilen rol ve sekmeler
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [rol, setRol] = useState('ogrenci'); // ogrenci, akademisyen, idari
+  const [aktifSekme, setAktifSekme] = useState('anasayfa');
+
+  // Canlı dinamik veriler için State tanımlamaları (Simülasyon)
+  const [duyurular, setDuyurular] = useState([
+    { id: 1, baslik: '📣 Bahar Dönemi Vize Sınav Takvimi', tarih: '23.05.2026', icerik: 'Vize sınav yerleri ve tarihleri güncellenmiştir. Lütfen sınav salonlarınızı kontrol ediniz.', renk: '#2563eb' },
+    { id: 2, baslik: '⚠️ Rektörlük Duyurusu: Yemekhane Saatleri', tarih: '22.05.2026', icerik: 'Yaz dönemi uygulamaları kapsamında yemekhane saatleri yeniden düzenlenmiştir.', renk: '#eab308' }
+  ]);
+
+  const [ogrenciNotlari, setOgrenciNotlari] = useState([
+    { id: '202601001', ad: 'Ahmet Yılmaz', vize: '85', final: '90' },
+    { id: '202601002', ad: 'Ayşe Demir', vize: '70', final: '--' },
+    { id: '202601003', ad: 'Mehmet Kaya', vize: '95', final: '100' }
+  ]);
+
+  const [yeniDuyuruMetni, setYeniDuyuruMetni] = useState('');
+  const [yeniDuyuruBaslik, setYeniDuyuruBaslik] = useState('');
+
+  // Akademisyen için not değiştirme fonksiyonu
+  const handleNotDegis = (id, alan, deger) => {
+    setOgrenciNotlari(prev => prev.map(ogr => {
+      if (ogr.id === id) {
+        return { ...ogr, [alan]: deger };
+      }
+      return ogr;
+    }));
+  };
+
+  // İdari personel için duyuru ekleme fonksiyonu
+  const handleDuyuruEkle = (e) => {
+    e.preventDefault();
+    if (!yeniDuyuruBaslik || !yeniDuyuruMetni) return;
+    
+    const yeni = {
+      id: duyurular.length + 1,
+      baslik: `📢 ${yeniDuyuruBaslik}`,
+      tarih: '23.05.2026',
+      icerik: yeniDuyuruMetni,
+      renk: '#16a34a' // İdari duyurular yeşil olsun
+    };
+
+    setDuyurular([yeni, ...duyurular]);
+    setYeniDuyuruBaslik('');
+    setYeniDuyuruMetni('');
+    alert('Duyuru başarıyla tüm sisteme geçildi!');
+  };
+
+  const handleGiris = (e) => {
+    e.preventDefault();
+    setIsLoggedIn(true);
+    setAktifSekme('anasayfa');
+  };
+
+  const handleCikis = () => {
+    setIsLoggedIn(false);
+    setRol('ogrenci');
+  };
+
+  const anaRenk = '#2563eb'; 
+  const koyuArkaPlan = '#0f172a';
+
+  if (!isLoggedIn) {
+    return (
+      <div style={{
+        display: 'flex', justifyContent: 'center', alignItems: 'center',
+        minHeight: '100vh', backgroundColor: '#f1f5f9', fontFamily: 'sans-serif'
+      }}>
+        <div style={{
+          backgroundColor: '#ffffff', padding: '40px', borderRadius: '16px',
+          boxShadow: '0 10px 25px rgba(0,0,0,0.05)', width: '100%', maxWidth: '450px'
+        }}>
+          <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+            <h2 style={{ color: anaRenk, margin: '0 0 10px 0', fontSize: '28px' }}>ÖİBS PANELİ</h2>
+            <p style={{ color: '#64748b', margin: 0 }}>Giriş yapmak istediğiniz kurumsal rolü seçin</p>
+          </div>
+
+          {/* Rol Seçim Butonları */}
+          <div style={{ display: 'flex', gap: '10px', marginBottom: '25px' }}>
+            {['ogrenci', 'akademisyen', 'idari'].map((r) => (
+              <button
+                key={r}
+                onClick={() => setRol(r)}
+                style={{
+                  flex: 1, padding: '12px 5px', borderRadius: '8px', border: `2px solid ${rol === r ? anaRenk : '#e2e8f0'}`,
+                  backgroundColor: rol === r ? anaRenk : '#ffffff', color: rol === r ? '#ffffff' : '#475569',
+                  fontWeight: 'bold', cursor: 'pointer', transition: '0.2s', fontSize: '14px'
+                }}
+              >
+                {r === 'ogrenci' ? '🎓 Öğrenci' : r === 'akademisyen' ? '👨‍🏫 Akademisyen' : '🏢 İdari Personel'}
+              </button>
+            ))}
+          </div>
+
+          {/* Giriş Formu */}
+          <form onSubmit={handleGiris} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <div>
+              <label style={{ display: 'block', marginBottom: '5px', color: '#334155', fontSize: '14px' }}>
+                {rol === 'ogrenci' ? 'Öğrenci Numarası' : rol === 'akademisyen' ? 'Sicil Numarası' : 'Personel T.C. Kimlik No'}
+              </label>
+              <input type="text" required placeholder="Giriş bilgileriniz..." style={{
+                width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box'
+              }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '5px', color: '#334155', fontSize: '14px' }}>Şifre</label>
+              <input type="password" required placeholder="••••••••" style={{
+                width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box'
+              }} />
+            </div>
+            <button type="submit" style={{
+              backgroundColor: anaRenk, color: '#ffffff', padding: '14px', borderRadius: '8px',
+              border: 'none', fontWeight: 'bold', fontSize: '16px', cursor: 'pointer', marginTop: '10px'
+            }}>
+              {rol === 'ogrenci' ? 'Öğrenci Girişi Yap' : rol === 'akademisyen' ? 'Akademisyen Girişi Yap' : 'İdari Personel Girişi Yap'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'sans-serif', backgroundColor: '#f8fafc' }}>
+      
+      {/* SOL MENÜ (SIDEBAR) */}
+      <div style={{ width: '280px', backgroundColor: koyuArkaPlan, color: '#ffffff', padding: '20px', display: 'flex', flexDirection: 'column' }}>
+        <h3 style={{ color: '#38bdf8', fontSize: '18px', marginBottom: '30px', textAlign: 'center', borderBottom: '1px solid #334155', paddingBottom: '15px' }}>
+          {rol === 'ogrenci' ? '🎓 Öğrenci Otomasyonu' : rol === 'akademisyen' ? '👨‍🏫 Akademisyen Paneli' : '🏢 İdari Yönetim'}
+        </h3>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
+          <button onClick={() => setAktifSekme('anasayfa')} style={{
+            padding: '12px', borderRadius: '8px', border: 'none', textAlign: 'left',
+            backgroundColor: aktifSekme === 'anasayfa' ? anaRenk : 'transparent', color: '#ffffff', cursor: 'pointer', fontWeight: 'bold'
+          }}>🏠 Kampus Ana Sayfası</button>
+          
+          <button onClick={() => setAktifSekme('icerik')} style={{
+            padding: '12px', borderRadius: '8px', border: 'none', textAlign: 'left',
+            backgroundColor: aktifSekme === 'icerik' ? anaRenk : 'transparent', color: '#ffffff', cursor: 'pointer', fontWeight: 'bold'
+          }}>
+            {rol === 'ogrenci' ? '📝 Derslerim & Not Durumu' : rol === 'akademisyen' ? '📊 Dönem Not Girişi' : '⚙️ Kampüs Yönetim Merkezi'}
+          </button>
+        </div>
+
+        <button onClick={handleCikis} style={{
+          padding: '12px', borderRadius: '8px', border: 'none', backgroundColor: '#ef4444', color: '#ffffff', fontWeight: 'bold', cursor: 'pointer'
+        }}>❌ Güvenli Çıkış Yap</button>
+      </div>
+
+      {/* SAĞ İÇERİK ALANI */}
+      <div style={{ flex: 1, padding: '40px', overflowY: 'auto' }}>
+        
+        {/* ÜST BAŞLIK ALANI */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', borderBottom: '2px solid #e2e8f0', paddingBottom: '15px' }}>
+          <div>
+            <h1 style={{ margin: 0, color: '#1e293b', fontSize: '28px' }}>Marmara Üniversitesi Bilgi Sistemi</h1>
+            <p style={{ margin: '5px 0 0 0', color: '#64748b' }}>Aktif Oturum: <strong style={{ textTransform: 'uppercase', color: anaRenk }}>{rol} PANELDİR</strong></p>
+          </div>
+        </div>
+
+        {/* SEKME 1: ANA SAYFA VE DUYURULAR (TÜM ROLLER İÇİN ORTAK - CANLI LİSTE) */}
+        {aktifSekme === 'anasayfa' && (
+          <div>
+            <h2 style={{ color: '#334155', marginBottom: '20px' }}>🔔 Güncel Üniversite Duyuruları</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+              {duyurular.map(duyuru => (
+                <div key={duyuru.id} style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '12px', borderLeft: `6px solid ${duyuru.renk}`, boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <strong style={{ fontSize: '16px', color: '#1e293b' }}>{duyuru.baslik}</strong>
+                    <span style={{ color: '#64748b', fontSize: '13px' }}>{duyuru.tarih}</span>
+                  </div>
+                  <p style={{ margin: 0, color: '#475569', fontSize: '15px', lineHeight: '1.5' }}>{duyuru.icerik}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* SEKME 2: ROLE GÖRE ÖZEL DEĞİŞEN DETAYLI İÇERİKLER */}
+        {aktifSekme === 'icerik' && (
+          <div>
+            {/* ================= 1. ÖĞRENCİ PANELİ ================= */}
+            {rol === 'ogrenci' && (
+              <div>
+                <h2 style={{ color: '#334155', marginBottom: '20px' }}>📊 Güncel Dönem Not Durumunuz</h2>
+                <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: anaRenk, color: '#fff', textAlign: 'left' }}>
+                      <th style={{ padding: '15px' }}>Ders Kodu</th>
+                      <th style={{ padding: '15px' }}>Ders Adı</th>
+                      <th style={{ padding: '15px' }}>Vize Notu</th>
+                      <th style={{ padding: '15px' }}>Final Notu</th>
+                      <th style={{ padding: '15px' }}>Harf Notu</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: '15px', fontWeight: 'bold' }}>MAT102</td>
+                      <td style={{ padding: '15px' }}>Veri Bilimi İçin Matematik</td>
+                      <td style={{ padding: '15px' }}>{ogrenciNotlari[1].vize}</td> {/* Ayşe Demir'in notu simüle edilsin */}
+                      <td style={{ padding: '15px' }}>--</td>
+                      <td style={{ padding: '15px', color: '#16a34a', fontWeight: 'bold' }}>Devam Ediyor</td>
+                    </tr>
+                    <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: '15px', fontWeight: 'bold' }}>NYP201</td>
+                      <td style={{ padding: '15px' }}>Nesne Yönelimli Programlama (Java)</td>
+                      <td style={{ padding: '15px' }}>90</td>
+                      <td style={{ padding: '15px' }}>85</td>
+                      <td style={{ padding: '15px', color: '#16a34a', fontWeight: 'bold' }}>AA</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <h2 style={{ color: '#334155', marginTop: '40px', marginBottom: '20px' }}>📉 Güncel Devamsızlık Sınır Durumu</h2>
+                <div style={{ backgroundColor: '#fff', padding: '20px', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)', border: '1px solid #e2e8f0' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <strong>Java Nesne Yönelimli Programlama</strong>
+                    <span style={{ color: '#ef4444', fontWeight: 'bold' }}>Toplam: 4 Gün (Sınır: 6 Gün)</span>
+                  </div>
+                  <div style={{ width: '100%', backgroundColor: '#e2e8f0', height: '14px', borderRadius: '7px', overflow: 'hidden' }}>
+                    <div style={{ width: '66%', backgroundColor: '#ef4444', height: '100%' }}></div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= 2. AKADEMİSYEN PANELİ ================= */}
+            {rol === 'akademisyen' && (
+              <div>
+                <h2 style={{ color: '#334155', marginBottom: '10px' }}>👨‍🏫 Sorumlu Olduğunuz Ders: Mobil Programlama (Flutter)</h2>
+                <p style={{ color: '#64748b', marginBottom: '25px' }}>Aşağıdaki tablodan öğrencilerin notlarını anlık olarak güncelleyebilirsiniz. Güncellenen notlar öğrenci paneline yansır.</p>
+                
+                <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 4px 6px rgba(0,0,0,0.02)' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#0f172a', color: '#fff', textAlign: 'left' }}>
+                      <th style={{ padding: '15px' }}>Öğrenci No</th>
+                      <th style={{ padding: '15px' }}>Adı Soyadı</th>
+                      <th style={{ padding: '15px' }}>Vize Notu Gir</th>
+                      <th style={{ padding: '15px' }}>Final Notu Gir</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ogrenciNotlari.map(ogr => (
+                      <tr key={ogr.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <td style={{ padding: '15px', color: '#64748b' }}>{ogr.id}</td>
+                        <td style={{ padding: '15px', fontWeight: 'bold' }}>{ogr.ad}</td>
+                        <td style={{ padding: '15px' }}>
+                          <input 
+                            type="number" 
+                            value={ogr.vize} 
+                            onChange={(e) => handleNotDegis(ogr.id, 'vize', e.target.value)}
+                            style={{ width: '70px', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', textAlign: 'center' }} 
+                          />
+                        </td>
+                        <td style={{ padding: '15px' }}>
+                          <input 
+                            type="text" 
+                            value={ogr.final} 
+                            onChange={(e) => handleNotDegis(ogr.id, 'final', e.target.value)}
+                            style={{ width: '70px', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', textAlign: 'center' }} 
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* ================= 3. İDARİ PERSONEL PANELİ ================= */}
+            {rol === 'idari' && (
+              <div>
+                <h2 style={{ color: '#334155', marginBottom: '25px' }}>🏢 Kampüs İdari Yönetim Paneli</h2>
+                
+                {/* İstatistik Kartları */}
+                <div style={{ display: 'flex', gap: '20px', marginBottom: '35px' }}>
+                  <div style={{ flex: 1, backgroundColor: '#2563eb', color: '#fff', padding: '25px', borderRadius: '16px', boxShadow: '0 4px 10px rgba(37,99,235,0.2)' }}>
+                    <h4 style={{ margin: 0, opacity: 0.9, fontSize: '15px' }}>Kayıtlı Öğrenci Sayısı</h4>
+                    <p style={{ fontSize: '36px', margin: '10px 0 0 0', fontWeight: 'bold' }}>14,205</p>
+                  </div>
+                  <div style={{ flex: 1, backgroundColor: '#10b981', color: '#fff', padding: '25px', borderRadius: '16px', boxShadow: '0 4px 10px rgba(16,185,129,0.2)' }}>
+                    <h4 style={{ margin: 0, opacity: 0.9, fontSize: '15px' }}>Aktif Akademisyen Kadrosu</h4>
+                    <p style={{ fontSize: '36px', margin: '10px 0 0 0', fontWeight: 'bold' }}>584</p>
+                  </div>
+                </div>
+
+                {/* Yeni Duyuru Ekleme Formu */}
+                <div style={{ backgroundColor: '#fff', padding: '30px', borderRadius: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.02)', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ margin: '0 0 20px 0', color: '#1e293b' }}>📢 Tüm Okula Yeni Duyuru Yayınla</h3>
+                  <form onSubmit={handleDuyuruEkle} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '5px', color: '#475569', fontSize: '14px', fontWeight: 'bold' }}>Duyuru Başlığı</label>
+                      <input 
+                        type="text" 
+                        placeholder="Örn: Yaz Okulu Kayıtları Hakkında"
+                        value={yeniDuyuruBaslik}
+                        onChange={(e) => setYeniDuyuruBaslik(e.target.value)}
+                        style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', marginBottom: '5px', color: '#475569', fontSize: '14px', fontWeight: 'bold' }}>Duyuru Detay Metni</label>
+                      <textarea 
+                        placeholder="Duyurunun tam metnini buraya yazın..."
+                        value={yeniDuyuruMetni}
+                        onChange={(e) => setYeniDuyuruMetni(e.target.value)}
+                        style={{ width: '100%', height: '100px', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box', fontFamily: 'sans-serif' }}
+                      ></textarea>
+                    </div>
+                    <button type="submit" style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '12px 25px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', alignSelf: 'flex-start' }}>
+                      Duyuruyu Canlıya Al
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
